@@ -13,7 +13,6 @@ strictAppScenarios
           import config from 'v2-app-template/config/environment';
 
           export default class App extends Application {
-            modulePrefix = config.modulePrefix;
 
             modules = {
               './router': { default: Router },
