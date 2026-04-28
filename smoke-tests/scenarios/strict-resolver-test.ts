@@ -19,8 +19,6 @@ strictAppScenarios
               ...import.meta.glob('./services/**/*.{js,ts}', { eager: true }),
               ...import.meta.glob('./controllers/**/*.{js,ts}', { eager: true }),
               ...import.meta.glob('./routes/**/*.{js,ts}', { eager: true }),
-              ...import.meta.glob('./components/**/*.{gjs,gts,js,ts}', { eager: true }),
-              ...import.meta.glob('./helpers/**/*.{js,ts}', { eager: true }),
               ...import.meta.glob('./templates/**/*.hbs', { eager: true }),
             };
           }
@@ -185,11 +183,6 @@ strictAppScenarios
               });
 
               test('parent route with auto-generated index renders both templates', async function (assert) {
-                // Visiting /posts activates posts + posts.index. Both
-                // templates must resolve: posts.hbs (with {{outlet}}) and
-                // posts/index.hbs (nested under a folder). Proves the
-                // strict resolver handles both the parent and the nested
-                // \`type:name.index\` -> \`type/name/index\` path.
                 await visit('/posts');
                 assert.strictEqual(currentURL(), '/posts');
                 assert.dom('[data-test="posts"]').exists('parent template rendered');
@@ -203,9 +196,6 @@ strictAppScenarios
               });
 
               test('dynamic nested child renders alongside its parent template', async function (assert) {
-                // /posts/42 activates both posts (parent) and posts.show
-                // (child). The parent template must still be present —
-                // the child renders into its {{outlet}}.
                 await visit('/posts/42');
                 assert.strictEqual(currentURL(), '/posts/42');
                 assert.dom('[data-test="posts"]').exists('parent template still rendered');
@@ -214,10 +204,6 @@ strictAppScenarios
               });
 
               test('three-level nested route resolves every level', async function (assert) {
-                // /posts/42/comments activates posts -> posts.show ->
-                // posts.show.comments. Every template in the chain must
-                // resolve, and the strict resolver must walk
-                // template:posts.show.comments -> templates/posts/show/comments.
                 await visit('/posts/42/comments');
                 assert.strictEqual(currentURL(), '/posts/42/comments');
                 assert.dom('[data-test="posts"]').exists('level 1: posts.hbs');

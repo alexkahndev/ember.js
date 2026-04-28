@@ -3,17 +3,6 @@ import type { PreparedApp } from 'scenario-tester';
 import * as QUnit from 'qunit';
 const { module: Qmodule, test } = QUnit;
 
-// Companion to `basic-test.ts`: builds a full v2 app wired up with the
-// strict resolver (modules: { ...import.meta.glob(...) }) and exercises
-// Ember's auto-generated loading/error substates through real route
-// transitions. Covers:
-//
-//   - visiting /         (plain route + template — sanity)
-//   - visiting /slow     (async model -> loading substate)
-//   - visiting /broken   (rejected model -> error substate)
-//
-// Nested/dynamic route coverage lives in strict-resolver-test.ts so we
-// don't pay to rebuild it here.
 strictAppScenarios
   .map('strict-resolver-substates', (project) => {
     project.mergeFiles({
@@ -47,9 +36,7 @@ strictAppScenarios
           });
         `,
         services: {
-          // A controllable gate for /slow's model. Tests call hold() to
-          // receive a promise and release() to resolve it — that lets the
-          // loading substate observably appear before the main template.
+          // RSVP.defer-as-a-service
           'gate.js': `
             import Service from '@ember/service';
 
@@ -114,14 +101,9 @@ strictAppScenarios
           'slow.hbs': `
             <div data-test="slow-ready">{{@model.message}}</div>
           `,
-          // Auto-generated loading substate for /slow. Ember will resolve
-          // template:slow_loading -> slow-loading -> templates/slow-loading.
           'slow-loading.hbs': `
             <div data-test="slow-loading">Loading slow route...</div>
           `,
-          // Auto-generated error substate for /broken. The error model is
-          // the thrown value, so we render its .message to prove the
-          // template received it.
           'broken-error.hbs': `
             <div data-test="broken-error">Caught error: {{@model.message}}</div>
           `,
